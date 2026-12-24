@@ -235,6 +235,7 @@ static const luaL_reg Module_methods[] =
 	{"update_go_position_and_velocity_with_gravity", update_go_position_and_velocity_with_gravity},
 	{"apply_collision_correction", apply_collision_correction},
 	{"apply_go_collision_correction", apply_go_collision_correction},
+	{"apply_go_collision_correction_auto", apply_go_collision_correction_auto},
 	{0, 0}
 };
 

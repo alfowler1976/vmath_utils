@@ -1,4 +1,5 @@
 
+
 ## vmath_utils
 
 A lightweight Defold native extension providing fast, zero-allocation in-place vector3 and game object motion helpers.
@@ -167,6 +168,42 @@ bounce_velocity(self.velocity, normal, BOUNCE_FACTOR)
 
 Expects a normalized `normal` vector. Because it multiplies by `2 * bounce_factor`, this differs from standard restitution (`1 + e`) where `0` slides and `1` bounces.
 
+### vmath_utils.direction_to_quaternion(direction)
+
+Computes the shortest-arc quaternion rotating `(0, 1, 0)` to align with `direction`. Handles both 2D and 3D directions, uses an exact 180-degree Z-axis rotation `(0, 0, 1, 0)` when pointing straight down `(0, -1, 0)`, and returns the identity quaternion for zero-length vectors.
+
+- `direction` (`vector3`) — Direction or velocity vector (does not need to be normalized).
+
+**Returns**
+
+- `rotation` (`quat`) — Resulting rotation quaternion.
+
+**Example**
+
+```lua
+local direction_to_quaternion = vmath_utils.direction_to_quaternion
+
+local rot = direction_to_quaternion(velocity)
+factory.create("#bullet_factory", position, rot, props)
+```
+
+###  vmath_utils.set_go_rotation_from_direction(direction)
+
+Same math as `direction_to_quaternion`, applied directly to the calling script's game object via `dmGameObject::SetRotation()` with no Lua `quat` userdata allocation.
+
+Must be called from a `.script` context.
+
+- `direction` (`vector3`) — Direction or velocity vector (does not need to be normalized).
+
+**Example**
+
+```lua
+local set_go_rotation_from_direction = vmath_utils.set_go_rotation_from_direction
+
+function update(self, dt)
+	set_go_rotation_from_direction(self.velocity)
+end
+```
 
 ##  Notes
 

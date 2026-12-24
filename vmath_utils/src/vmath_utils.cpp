@@ -259,6 +259,74 @@ static int bounce_velocity(lua_State* L)
 	return 0;
 }
 
+static inline void DirectionToQuat(const dmVMath::Vector3* dir, dmVMath::Quat* out_q)
+{
+	float dx = dir->getX();
+	float dy = dir->getY();
+	float dz = dir->getZ();
+
+	float len_sq = dx * dx + dy * dy + dz * dz;
+	if (len_sq <= 1e-12f)
+	{
+		// Zero-length direction; avoid NaN and return identity
+		*out_q = dmVMath::Quat::identity();
+		return;
+	}
+
+	float inv_len = 1.0f / sqrtf(len_sq);
+	float vx = dx * inv_len;
+	float vy = dy * inv_len;
+	float vz = dz * inv_len;
+
+	// Dot product with default base direction (0, 1, 0) is simply vy
+	if (vy > 0.999999f)
+	{
+		*out_q = dmVMath::Quat::identity();
+	}
+	else if (vy < -0.999999f)
+	{
+		// Exact 180 deg rotation around Z axis (avoids sin/cos and 3.142 rounding)
+		*out_q = dmVMath::Quat(0.0f, 0.0f, 1.0f, 0.0f);
+	}
+	else
+	{
+		// Shortest-arc quaternion from v1=(0,1,0) to v2=(vx,vy,vz):
+		// cross(v1, v2) = (vz, 0, -vx), w = 1 + dot(v1, v2) = 1 + vy
+		float cx = vz;
+		float cz = -vx;
+		float w = 1.0f + vy;
+		float q_inv_len = 1.0f / sqrtf(cx * cx + cz * cz + w * w);
+		*out_q = dmVMath::Quat(cx * q_inv_len, 0.0f, cz * q_inv_len, w * q_inv_len);
+	}
+}
+
+// vmath_utils.direction_to_quaternion(direction)
+// Computes the shortest-arc quaternion from (0, 1, 0) to direction.
+static int direction_to_quaternion(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 1);
+
+	const dmVMath::Vector3* dir = dmScript::CheckVector3(L, 1);
+	dmVMath::Quat q;
+	DirectionToQuat(dir, &q);
+	dmScript::PushQuat(L, q);
+	return 1;
+}
+
+// vmath_utils.set_go_rotation_from_direction(direction)
+// Computes the shortest-arc quaternion from (0, 1, 0) to direction and applies it to the calling game object.
+static int set_go_rotation_from_direction(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
+	const dmVMath::Vector3* dir = dmScript::CheckVector3(L, 1);
+	dmVMath::Quat q;
+	DirectionToQuat(dir, &q);
+	dmGameObject::SetRotation(instance, q);
+	return 0;
+}
+
 static const luaL_reg Module_methods[] =
 {
 	{"zero_vector3", ZeroVector3},
@@ -270,6 +338,8 @@ static const luaL_reg Module_methods[] =
 	{"apply_go_collision_correction", apply_go_collision_correction},
 	{"apply_go_collision_correction_auto", apply_go_collision_correction_auto},
 	{"bounce_velocity", bounce_velocity},
+	{"direction_to_quaternion", direction_to_quaternion},
+	{"set_go_rotation_from_direction", set_go_rotation_from_direction},
 	{0, 0}
 };
 

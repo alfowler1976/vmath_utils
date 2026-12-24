@@ -70,3 +70,15 @@ function vmath_utils.apply_go_collision_correction_auto(correction, normal, dist
 ---@param normal vector3 Unit contact normal vector3 (not mutated).
 ---@param bounce_factor number Response multiplier (0.0 = no change, 0.5 = slide, 1.0 = full reflection).
 function vmath_utils.bounce_velocity(velocity, normal, bounce_factor) end
+
+---Computes the shortest-arc quaternion rotating (0, 1, 0) to align with
+---direction. Returns identity for a zero-length vector.
+---@param direction vector3 Direction or velocity vector3 (does not need to be normalized).
+---@return quat rotation Rotation quaternion.
+function vmath_utils.direction_to_quaternion(direction) end
+
+---Computes the shortest-arc quaternion rotating (0, 1, 0) to align with
+---direction and sets the calling script's game object rotation.
+---Must be called from a .script context.
+---@param direction vector3 Direction or velocity vector3 (does not need to be normalized).
+function vmath_utils.set_go_rotation_from_direction(direction) end

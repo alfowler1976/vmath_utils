@@ -161,3 +161,49 @@
           type: number
           optional: true
           desc: "Optional local Z offset in degrees (default 0). Example: 90 for a right-facing sprite, -90 for left, 180 for down."
+
+- name: update_position_and_velocity_with_gravity_clamped
+      type: function
+      desc: "Subtract gravity * dt from velocity.y (semi-implicit Euler), clamp velocity.y between min_y and max_y, then update position in place using the updated velocity."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: gravity
+          type: number
+          desc: "Downward acceleration subtracted from velocity.y."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."
+        - name: min_y
+          type: number
+          desc: "Minimum allowed velocity.y."
+        - name: max_y
+          type: number
+          desc: "Maximum allowed velocity.y."
+
+- name: update_go_position_and_velocity_with_gravity_clamped
+      type: function
+      desc: "Subtract gravity * dt from velocity.y (semi-implicit Euler), clamp velocity.y between min_y and max_y, update position in place, and set the calling script's game object position. Must be called from a .script context."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: gravity
+          type: number
+          desc: "Downward acceleration subtracted from velocity.y."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."
+        - name: min_y
+          type: number
+          desc: "Minimum allowed velocity.y."
+        - name: max_y
+          type: number
+          desc: "Maximum allowed velocity.y."

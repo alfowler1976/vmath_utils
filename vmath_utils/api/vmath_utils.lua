@@ -85,3 +85,25 @@ function vmath_utils.velocity_to_quat(velocity, offset_deg) end
 ---@param velocity vector3 Velocity or direction vector3 (does not need to be normalized).
 ---@param offset_deg? number Optional local Z offset in degrees (default 0). Use 90 for right-facing sprites, -90 for left, 180 for down.
 function vmath_utils.set_go_rotation_from_velocity(velocity, offset_deg) end
+
+---Subtracts gravity * dt from velocity.y (semi-implicit Euler), clamps
+---velocity.y between min_y and max_y, then updates position in place using
+---the updated velocity.
+---@param position vector3 Position vector3 to mutate in place.
+---@param velocity vector3 Velocity vector3 to mutate in place.
+---@param gravity number Downward acceleration subtracted from velocity.y.
+---@param dt number Delta time in seconds.
+---@param min_y number Minimum allowed velocity.y.
+---@param max_y number Maximum allowed velocity.y.
+function vmath_utils.update_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y) end
+
+---Subtracts gravity * dt from velocity.y (semi-implicit Euler), clamps
+---velocity.y between min_y and max_y, updates position in place, and sets
+---the calling script's game object position. Must be called from a .script context.
+---@param position vector3 Position vector3 to mutate in place.
+---@param velocity vector3 Velocity vector3 to mutate in place.
+---@param gravity number Downward acceleration subtracted from velocity.y.
+---@param dt number Delta time in seconds.
+---@param min_y number Minimum allowed velocity.y.
+---@param max_y number Maximum allowed velocity.y.
+function vmath_utils.update_go_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y) end

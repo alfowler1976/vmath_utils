@@ -261,88 +261,155 @@ static int bounce_velocity(lua_State* L)
 
 static const float DEG_TO_HALF_RAD = 0.00872664625997164788f; // (pi / 180) * 0.5
 
-static inline void VelocityToQuat(
-	const dmVMath::Vector3* velocity,
-	float offset_deg,
-	dmVMath::Quat* out_q)
+static inline void VelocityToQuat(const dmVMath::Vector3* velocity,float offset_deg, dmVMath::Quat* out_q)
+{
+	float dx = velocity->getX();
+	float dy = velocity->getY();
+	float dz = velocity->getZ();
+
+	float len_sq = dx * dx + dy * dy + dz * dz;
+	if (len_sq <= 1e-12f)
 	{
-		float dx = velocity->getX();
-		float dy = velocity->getY();
-		float dz = velocity->getZ();
-
-		float len_sq = dx * dx + dy * dy + dz * dz;
-		if (len_sq <= 1e-12f)
-		{
-			// Zero-length velocity; avoid NaN and return identity
-			*out_q = dmVMath::Quat::identity();
-			return;
-		}
-
-		float inv_len = 1.0f / sqrtf(len_sq);
-		float vx = dx * inv_len;
-		float vy = dy * inv_len;
-		float vz = dz * inv_len;
-
-		dmVMath::Quat q;
-		// Dot product with default base direction (0, 1, 0) is simply vy
-		if (vy > 0.999999f)
-		{
-			q = dmVMath::Quat::identity();
-		}
-		else if (vy < -0.999999f)
-		{
-			// Exact 180 deg rotation around Z axis
-			q = dmVMath::Quat(0.0f, 0.0f, 1.0f, 0.0f);
-		}
-		else
-		{
-			// Shortest-arc quaternion from v1=(0,1,0) to v2=(vx,vy,vz):
-			// cross(v1, v2) = (vz, 0, -vx), w = 1 + dot(v1, v2) = 1 + vy
-			float cx = vz;
-			float cz = -vx;
-			float w = 1.0f + vy;
-			float q_inv_len = 1.0f / sqrtf(cx * cx + cz * cz + w * w);
-			q = dmVMath::Quat(cx * q_inv_len, 0.0f, cz * q_inv_len, w * q_inv_len);
-		}
-
-		if (offset_deg != 0.0f)
-		{
-			float half_rad = offset_deg * DEG_TO_HALF_RAD;
-			dmVMath::Quat q_offset(0.0f, 0.0f, sinf(half_rad), cosf(half_rad));
-			q = q * q_offset;
-		}
-
-		*out_q = q;
+		// Zero-length velocity; avoid NaN and return identity
+		*out_q = dmVMath::Quat::identity();
+		return;
 	}
 
-	// vmath_utils.velocitytoquat(velocity [, offset_deg])
-	// Computes the shortest-arc quaternion from (0, 1, 0) to velocity, with an optional local Z degree offset.
-	static int velocitytoquat(lua_State* L)
-	{
-		DM_LUA_STACK_CHECK(L, 1);
+	float inv_len = 1.0f / sqrtf(len_sq);
+	float vx = dx * inv_len;
+	float vy = dy * inv_len;
+	float vz = dz * inv_len;
 
-		const dmVMath::Vector3* velocity = dmScript::CheckVector3(L, 1);
-		float offset_deg = static_cast<float>(luaL_optnumber(L, 2, 0.0));
-		dmVMath::Quat q;
-		VelocityToQuat(velocity, offset_deg, &q);
-		dmScript::PushQuat(L, q);
-		return 1;
+	dmVMath::Quat q;
+	// Dot product with default base direction (0, 1, 0) is simply vy
+	if (vy > 0.999999f)
+	{
+		q = dmVMath::Quat::identity();
+	}
+	else if (vy < -0.999999f)
+	{
+		// Exact 180 deg rotation around Z axis
+		q = dmVMath::Quat(0.0f, 0.0f, 1.0f, 0.0f);
+	}
+	else
+	{
+		// Shortest-arc quaternion from v1=(0,1,0) to v2=(vx,vy,vz):
+		// cross(v1, v2) = (vz, 0, -vx), w = 1 + dot(v1, v2) = 1 + vy
+		float cx = vz;
+		float cz = -vx;
+		float w = 1.0f + vy;
+		float q_inv_len = 1.0f / sqrtf(cx * cx + cz * cz + w * w);
+		q = dmVMath::Quat(cx * q_inv_len, 0.0f, cz * q_inv_len, w * q_inv_len);
 	}
 
-	// vmath_utils.set_go_rotation_from_velocity(velocity [, offset_deg])
-	// Same as velocitytoquat, applied directly to the calling script's game object rotation.
-	static int set_go_rotation_from_velocity(lua_State* L)
+	if (offset_deg != 0.0f)
 	{
-		DM_LUA_STACK_CHECK(L, 0);
-
-		dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
-		const dmVMath::Vector3* velocity = dmScript::CheckVector3(L, 1);
-		float offset_deg = static_cast<float>(luaL_optnumber(L, 2, 0.0));
-		dmVMath::Quat q;
-		VelocityToQuat(velocity, offset_deg, &q);
-		dmGameObject::SetRotation(instance, q);
-		return 0;
+		float half_rad = offset_deg * DEG_TO_HALF_RAD;
+		dmVMath::Quat q_offset(0.0f, 0.0f, sinf(half_rad), cosf(half_rad));
+		q = q * q_offset;
 	}
+
+	*out_q = q;
+}
+
+// vmath_utils.velocitytoquat(velocity [, offset_deg])
+// Computes the shortest-arc quaternion from (0, 1, 0) to velocity, with an optional local Z degree offset.
+static int velocitytoquat(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 1);
+
+	const dmVMath::Vector3* velocity = dmScript::CheckVector3(L, 1);
+	float offset_deg = static_cast<float>(luaL_optnumber(L, 2, 0.0));
+	dmVMath::Quat q;
+	VelocityToQuat(velocity, offset_deg, &q);
+	dmScript::PushQuat(L, q);
+	return 1;
+}
+
+// vmath_utils.set_go_rotation_from_velocity(velocity [, offset_deg])
+// Same as velocitytoquat, applied directly to the calling script's game object rotation.
+static int set_go_rotation_from_velocity(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
+	const dmVMath::Vector3* velocity = dmScript::CheckVector3(L, 1);
+	float offset_deg = static_cast<float>(luaL_optnumber(L, 2, 0.0));
+	dmVMath::Quat q;
+	VelocityToQuat(velocity, offset_deg, &q);
+	dmGameObject::SetRotation(instance, q);
+	return 0;
+}
+
+static inline void ApplyGravityAndVelocityClamped(dmVMath::Vector3* pos,dmVMath::Vector3* vel,float gravity,float dt,float min_y,float max_y,dmVMath::Point3* out_new_pos)
+{
+	float vx = vel->getX();
+	float vy = vel->getY() - gravity * dt;
+	float vz = vel->getZ();
+
+	if (vy < min_y)
+	{
+		vy = min_y;
+	}
+	else if (vy > max_y)
+	{
+		vy = max_y;
+	}
+
+	vel->setY(vy);
+
+	float px = pos->getX() + vx * dt;
+	float py = pos->getY() + vy * dt;
+	float pz = pos->getZ() + vz * dt;
+
+	pos->setX(px);
+	pos->setY(py);
+	pos->setZ(pz);
+
+	if (out_new_pos)
+	{
+		*out_new_pos = dmVMath::Point3(px, py, pz);
+	}
+}
+
+// vmath_utils.update_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y)
+// Subtracts gravity * dt from velocity.y, clamps velocity.y to [min_y, max_y], then updates position in place.
+static int update_position_and_velocity_with_gravity_clamped(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmVMath::Vector3* pos = dmScript::CheckVector3(L, 1);
+	dmVMath::Vector3* vel = dmScript::CheckVector3(L, 2);
+	float gravity = static_cast<float>(luaL_checknumber(L, 3));
+	float dt = static_cast<float>(luaL_checknumber(L, 4));
+	float min_y = static_cast<float>(luaL_checknumber(L, 5));
+	float max_y = static_cast<float>(luaL_checknumber(L, 6));
+
+	ApplyGravityAndVelocityClamped(pos, vel, gravity, dt, min_y, max_y, nullptr);
+	return 0;
+}
+
+// vmath_utils.update_go_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y)
+// Same as update_position_and_velocity_with_gravity_clamped, and sets the calling script's game object position.
+static int update_go_position_and_velocity_with_gravity_clamped(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
+	dmVMath::Vector3* pos = dmScript::CheckVector3(L, 1);
+	dmVMath::Vector3* vel = dmScript::CheckVector3(L, 2);
+	float gravity = static_cast<float>(luaL_checknumber(L, 3));
+	float dt = static_cast<float>(luaL_checknumber(L, 4));
+	float min_y = static_cast<float>(luaL_checknumber(L, 5));
+	float max_y = static_cast<float>(luaL_checknumber(L, 6));
+
+	dmVMath::Point3 new_pos;
+	ApplyGravityAndVelocityClamped(pos, vel, gravity, dt, min_y, max_y, &new_pos);
+	dmGameObject::SetPosition(instance, new_pos);
+	return 0;
+}
+
+	
 
 static const luaL_reg Module_methods[] =
 {
@@ -357,6 +424,8 @@ static const luaL_reg Module_methods[] =
 	{"bounce_velocity", bounce_velocity},
 	{"velocity_to_quat", velocitytoquat},
 	{"set_go_rotation_from_velocity", set_go_rotation_from_velocity},
+	{"update_position_and_velocity_with_gravity_clamped", update_position_and_velocity_with_gravity_clamped},
+	{"update_go_position_and_velocity_with_gravity_clamped", update_go_position_and_velocity_with_gravity_clamped},
 	{0, 0}
 };
 

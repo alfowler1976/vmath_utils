@@ -72,13 +72,16 @@ function vmath_utils.apply_go_collision_correction_auto(correction, normal, dist
 function vmath_utils.bounce_velocity(velocity, normal, bounce_factor) end
 
 ---Computes the shortest-arc quaternion rotating (0, 1, 0) to align with
----direction. Returns identity for a zero-length vector.
----@param direction vector3 Direction or velocity vector3 (does not need to be normalized).
+---velocity, with an optional local Z rotation offset in degrees.
+---Returns identity for a zero-length vector.
+---@param velocity vector3 Velocity or direction vector3 (does not need to be normalized).
+---@param offset_deg? number Optional local Z offset in degrees (default 0). Use 90 for right-facing sprites, -90 for left, 180 for down.
 ---@return quat rotation Rotation quaternion.
-function vmath_utils.direction_to_quaternion(direction) end
+function vmath_utils.velocity_to_quat(velocity, offset_deg) end
 
 ---Computes the shortest-arc quaternion rotating (0, 1, 0) to align with
----direction and sets the calling script's game object rotation.
----Must be called from a .script context.
----@param direction vector3 Direction or velocity vector3 (does not need to be normalized).
-function vmath_utils.set_go_rotation_from_direction(direction) end
+---velocity (with an optional local Z degree offset) and sets the calling
+---script's game object rotation. Must be called from a .script context.
+---@param velocity vector3 Velocity or direction vector3 (does not need to be normalized).
+---@param offset_deg? number Optional local Z offset in degrees (default 0). Use 90 for right-facing sprites, -90 for left, 180 for down.
+function vmath_utils.set_go_rotation_from_velocity(velocity, offset_deg) end

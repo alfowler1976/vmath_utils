@@ -134,22 +134,30 @@
           type: number
           desc: "Response multiplier (0.0 = no change, 0.5 = slide, 1.0 = full reflection)."
 
-- name: direction_to_quaternion
+- name: velocity_to_quat
       type: function
-      desc: "Compute the shortest-arc quaternion rotating (0, 1, 0) to align with direction. Returns identity for a zero-length vector."
+      desc: "Compute the shortest-arc quaternion rotating (0, 1, 0) to align with velocity, with an optional local Z rotation offset in degrees. Returns identity for a zero-length vector."
       parameters:
-        - name: direction
+        - name: velocity
           type: vector3
-          desc: "Direction or velocity vector3 (does not need to be normalized)."
+          desc: "Velocity or direction vector3 (does not need to be normalized)."
+        - name: offset_deg
+          type: number
+          optional: true
+          desc: "Optional local Z offset in degrees (default 0). Example: 90 for a right-facing sprite, -90 for left, 180 for down."
       returns:
         - name: rotation
           type: quat
           desc: "Rotation quaternion."
 
-- name: set_go_rotation_from_direction
+- name: set_go_rotation_from_velocity
       type: function
-      desc: "Compute the shortest-arc quaternion rotating (0, 1, 0) to align with direction and set the calling script's game object rotation. Must be called from a .script context."
+      desc: "Compute the shortest-arc quaternion rotating (0, 1, 0) to align with velocity (with an optional local Z degree offset) and set the calling script's game object rotation. Must be called from a .script context."
       parameters:
-        - name: direction
+        - name: velocity
           type: vector3
-          desc: "Direction or velocity vector3 (does not need to be normalized)."
+          desc: "Velocity or direction vector3 (does not need to be normalized)."
+        - name: offset_deg
+          type: number
+          optional: true
+          desc: "Optional local Z offset in degrees (default 0). Example: 90 for a right-facing sprite, -90 for left, 180 for down."

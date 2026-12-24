@@ -37,10 +37,10 @@ Updates position in place by adding velocity * dt. Pure math helper—does not m
   - dt (number): Delta time in seconds.
 
 #### Example
-
+```lua
     vmath_utils.update_position_with_velocity(self.position, self.velocity, dt)
     go.set_position(self.position)
-
+```
 
 ### vmath_utils.update_go_position_with_velocity(position, velocity, dt)
 
@@ -54,11 +54,13 @@ Note: Must be called from a .script context (or a callback/module invoked by one
 
 #### Example
 
+```lua
     local update_go_pos = vmath_utils.update_go_position_with_velocity
     
     function update(self, dt)
     	vmath_utils.update_go_position_with_velocity(self.position, self.velocity, dt)
     end
+ ```
 
 
 ### vmath_utils.update_position_and_velocity_with_gravity(position, velocity, gravity, dt)
@@ -72,9 +74,10 @@ Subtracts gravity * dt from velocity.y, then updates position in place using the
 
 #### Example:
 
-    vmath_utils.update_position_and_velocity_with_gravity(self.position, self.velocity, 600, dt)
+```lua
+   vmath_utils.update_position_and_velocity_with_gravity(self.position, self.velocity, 600, dt)
     go.set_position(self.position)
-
+```
 
 ### vmath_utils.update_go_position_and_velocity_with_gravity(position, velocity, gravity, dt)
 
@@ -88,12 +91,12 @@ Note: Must be called from a .script context.
 - dt (number): Delta time in seconds.
 
 #### Example
-
+```lua
     function update(self, dt)
     	 vmath_utils.update_go_position_and_velocity_with_gravity(self.position, self.velocity, 600, dt)
     	zero_vector3(self.correction)
     end
-
+```
 ### `vmath_utils.apply_collision_correction(position, correction, normal, distance)`
 
 Projects `correction` onto `normal` and calculates `remaining = distance - proj`. If `remaining > 0`, it pushes both `correction` and `position` out along `normal * remaining` in place. Pure math helper—does not move any game object.
@@ -105,10 +108,10 @@ Projects `correction` onto `normal` and calculates `remaining = distance - proj`
     
 
 #### Example
-
+```lua
     vmath_utils.apply_collision_correction(self.position, self.correction, message.normal, message.distance)
     go.set_position(self.position)
-
+```
 
 ### `vmath_utils.apply_go_collision_correction(position, correction, normal, distance)`
 
@@ -124,6 +127,7 @@ Same as `apply_collision_correction`, **and** applies the new position to the ca
 
 #### Example
 
+```lua
     local apply_go_collision_correction = vmath_utils.apply_go_collision_correction
     
     function on_message(self, message_id, message, sender)
@@ -132,8 +136,9 @@ Same as `apply_collision_correction`, **and** applies the new position to the ca
     		...
     	end
     end
+```
 
-### `vmath_utils.apply_go_collision_correction_auto(correction, normal, distance)` 
+###  vmath_utils.apply_go_collision_correction_auto(correction, normal, distance) 
 Projects `correction` onto `normal`. If `distance - proj > 0`, it pushes `correction` out in place, reads the calling script's game object position in C++ via `dmGameObject::GetPosition()`, adds the offset, and writes it back with `dmGameObject::SetPosition()`. Both the position read and write are skipped when no push-out is needed (`distance - proj <= 0`). 
 > **Note:** Must be called from a `.script` context.
 
@@ -149,8 +154,6 @@ Do not use this if you are caching the position (e.g. `self.position`), as it wi
 
 Computes `dot = dot(velocity, normal)`. If `dot < 0`, mutates `velocity` in place using `velocity - normal * (2 * dot * bounce_factor)`.
 
-**Parameters**
-
 - `velocity` (`vector3`) — Velocity vector, mutated in place.
 - `normal` (`vector3`) — Unit contact normal vector (not mutated).
 - `bounce_factor` (`number`) — Response multiplier (`0.0` = no change, `0.5` = slide, `1.0` = full reflection).
@@ -158,21 +161,22 @@ Computes `dot = dot(velocity, normal)`. If `dot < 0`, mutates `velocity` in plac
 **Example**
 
 ```lua
-local bounce_velocity = vmath_utils.bounce_velocity
-
 -- Inside contact response handling:
-bounce_velocity(self.velocity, normal, BOUNCE_FACTOR)
+vmath_utils.bounce_velocity(self.velocity, normal, BOUNCE_FACTOR)
 ```
 
 **Note**
 
 Expects a normalized `normal` vector. Because it multiplies by `2 * bounce_factor`, this differs from standard restitution (`1 + e`) where `0` slides and `1` bounces.
 
-### vmath_utils.direction_to_quaternion(direction)
+### vmath_utils.velocity_to_quat(velocity [, offset_deg])
 
-Computes the shortest-arc quaternion rotating `(0, 1, 0)` to align with `direction`. Handles both 2D and 3D directions, uses an exact 180-degree Z-axis rotation `(0, 0, 1, 0)` when pointing straight down `(0, -1, 0)`, and returns the identity quaternion for zero-length vectors.
+Computes the shortest-arc quaternion rotating `(0, 1, 0)` to align with `velocity`, with an optional local Z-axis offset in degrees for sprites whose artwork does not point straight up. Handles both 2D and 3D directions, uses an exact 180-degree Z-axis rotation `(0, 0, 1, 0)` when pointing straight down `(0, -1, 0)`, and returns the identity quaternion for zero-length vectors.
 
-- `direction` (`vector3`) — Direction or velocity vector (does not need to be normalized).
+When `offset_deg` is `0` or omitted, the degree offset math (`sinf`/`cosf`) is skipped.
+
+- `velocity` (`vector3`) — Velocity or direction vector (does not need to be normalized).
+- `offset_deg` (`number`, optional) — Local Z rotation offset in degrees (`0` by default). Use the counter-clockwise degrees needed to turn your sprite upright: `0` (up), `90` (right), `-90` (left), `180` (down).
 
 **Returns**
 
@@ -181,27 +185,33 @@ Computes the shortest-arc quaternion rotating `(0, 1, 0)` to align with `directi
 **Example**
 
 ```lua
-local direction_to_quaternion = vmath_utils.direction_to_quaternion
+local velocitytoquat = vmath_utils.velocitytoquat
 
-local rot = direction_to_quaternion(velocity)
+-- Up-facing sprite
+local rot = velocity_to_quat(velocity)
 factory.create("#bullet_factory", position, rot, props)
+
+-- Right-facing sprite
+local rot_right = velocity_to_quat(velocity, 90)
+factory.create("#missile_factory", position, rot_right, props)
 ```
 
-###  vmath_utils.set_go_rotation_from_direction(direction)
+### vmath_utils.set_go_rotation_from_velocity(velocity [, offset_deg])
 
-Same math as `direction_to_quaternion`, applied directly to the calling script's game object via `dmGameObject::SetRotation()` with no Lua `quat` userdata allocation.
+Same math as `velocitytoquat`, applied directly to the calling script's game object via `dmGameObject::SetRotation()` with no Lua `quat` userdata allocation.
 
 Must be called from a `.script` context.
 
-- `direction` (`vector3`) — Direction or velocity vector (does not need to be normalized).
+- `velocity` (`vector3`) — Velocity or direction vector (does not need to be normalized).
+- `offset_deg` (`number`, optional) — Local Z rotation offset in degrees (`0` by default).
 
 **Example**
 
 ```lua
-local set_go_rotation_from_direction = vmath_utils.set_go_rotation_from_direction
+local set_go_rotation_from_velocity = vmath_utils.set_go_rotation_from_velocity
 
 function update(self, dt)
-	set_go_rotation_from_direction(self.velocity)
+	set_go_rotation_from_velocity(self.velocity, 90)
 end
 ```
 

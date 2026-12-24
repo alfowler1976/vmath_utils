@@ -226,6 +226,39 @@ static int apply_go_collision_correction_auto(lua_State* L)
 	return 0;
 }
 
+
+// vmath_utils.bounce_velocity(velocity, normal, bounce_factor)
+// Mutates velocity in place when moving into the surface (dot < 0):
+//   velocity -= normal * (2 * dot * bounce_factor)
+// Note: bounce_factor = 0.5 slides, 1.0 gives full reflection.
+static int bounce_velocity(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmVMath::Vector3* vel = dmScript::CheckVector3(L, 1);
+	const dmVMath::Vector3* normal = dmScript::CheckVector3(L, 2);
+	float bounce_factor = static_cast<float>(luaL_checknumber(L, 3));
+
+	float nx = normal->getX();
+	float ny = normal->getY();
+	float nz = normal->getZ();
+
+	float vx = vel->getX();
+	float vy = vel->getY();
+	float vz = vel->getZ();
+
+	float dot = vx * nx + vy * ny + vz * nz;
+	if (dot < 0.0f)
+	{
+		float scale = 2.0f * dot * bounce_factor;
+		vel->setX(vx - nx * scale);
+		vel->setY(vy - ny * scale);
+		vel->setZ(vz - nz * scale);
+	}
+
+	return 0;
+}
+
 static const luaL_reg Module_methods[] =
 {
 	{"zero_vector3", ZeroVector3},
@@ -236,6 +269,7 @@ static const luaL_reg Module_methods[] =
 	{"apply_collision_correction", apply_collision_correction},
 	{"apply_go_collision_correction", apply_go_collision_correction},
 	{"apply_go_collision_correction_auto", apply_go_collision_correction_auto},
+	{"bounce_velocity", bounce_velocity},
 	{0, 0}
 };
 

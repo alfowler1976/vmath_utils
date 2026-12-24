@@ -62,3 +62,11 @@ function vmath_utils.apply_go_collision_correction(position, correction, normal,
 ---@param normal vector3 Contact normal vector3 (not mutated).
 ---@param distance number Contact penetration distance.
 function vmath_utils.apply_go_collision_correction_auto(correction, normal, distance) end
+
+---Mutates velocity in place along normal when moving into a surface (dot < 0)
+---using `velocity - normal * (2 * dot * bounce_factor)`.
+---Use `0.5` to slide or `1.0` for full reflection.
+---@param velocity vector3 Velocity vector3 to mutate in place.
+---@param normal vector3 Unit contact normal vector3 (not mutated).
+---@param bounce_factor number Response multiplier (0.0 = no change, 0.5 = slide, 1.0 = full reflection).
+function vmath_utils.bounce_velocity(velocity, normal, bounce_factor) end

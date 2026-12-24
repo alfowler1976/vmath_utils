@@ -119,3 +119,17 @@
         - name: distance
           type: number
           desc: "Contact penetration distance."
+
+- name: bounce_velocity
+      type: function
+      desc: "Mutate velocity in place along normal when moving into a surface (dot < 0) using velocity - normal * (2 * dot * bounce_factor). Use 0.5 to slide or 1.0 for full reflection."
+      parameters:
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: normal
+          type: vector3
+          desc: "Unit contact normal vector3 (not mutated)."
+        - name: bounce_factor
+          type: number
+          desc: "Response multiplier (0.0 = no change, 0.5 = slide, 1.0 = full reflection)."

@@ -144,6 +144,29 @@ Projects `correction` onto `normal`. If `distance - proj > 0`, it pushes `correc
 
 Do not use this if you are caching the position (e.g. `self.position`), as it will desync the cached value—use `apply_go_collision_correction` instead.
 
+### `vmath_utils.bounce_velocity(velocity, normal, bounce_factor)`
+
+Computes `dot = dot(velocity, normal)`. If `dot < 0`, mutates `velocity` in place using `velocity - normal * (2 * dot * bounce_factor)`.
+
+**Parameters**
+
+- `velocity` (`vector3`) — Velocity vector, mutated in place.
+- `normal` (`vector3`) — Unit contact normal vector (not mutated).
+- `bounce_factor` (`number`) — Response multiplier (`0.0` = no change, `0.5` = slide, `1.0` = full reflection).
+
+**Example**
+
+```lua
+local bounce_velocity = vmath_utils.bounce_velocity
+
+-- Inside contact response handling:
+bounce_velocity(self.velocity, normal, BOUNCE_FACTOR)
+```
+
+**Note**
+
+Expects a normalized `normal` vector. Because it multiplies by `2 * bounce_factor`, this differs from standard restitution (`1 + e`) where `0` slides and `1` bounces.
+
 
 ##  Notes
 

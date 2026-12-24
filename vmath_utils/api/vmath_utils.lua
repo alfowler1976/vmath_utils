@@ -37,3 +37,20 @@ function vmath_utils.update_position_and_velocity_with_gravity(position, velocit
 ---@param gravity number Downward acceleration subtracted from velocity.y.
 ---@param dt number Delta time in seconds.
 function vmath_utils.update_go_position_and_velocity_with_gravity(position, velocity, gravity, dt) end
+
+---Projects correction onto normal and, if distance minus projection is greater
+---than 0, pushes both correction and position out in place.
+---@param position vector3 Position vector3 to mutate in place.
+---@param correction vector3 Accumulated frame correction vector3 to mutate in place.
+---@param normal vector3 Contact normal vector3 (not mutated).
+---@param distance number Contact penetration distance.
+function vmath_utils.apply_collision_correction(position, correction, normal, distance) end
+
+---Projects correction onto normal and, if distance minus projection is greater
+---than 0, pushes correction and position out in place and sets the calling
+---script's game object position. Must be called from a .script context.
+---@param position vector3 Position vector3 to mutate in place.
+---@param correction vector3 Accumulated frame correction vector3 to mutate in place.
+---@param normal vector3 Contact normal vector3 (not mutated).
+---@param distance number Contact penetration distance.
+function vmath_utils.apply_go_collision_correction(position, correction, normal, distance) end

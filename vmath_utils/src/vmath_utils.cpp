@@ -111,6 +111,78 @@ static int update_go_position_and_velocity_with_gravity(lua_State* L)
 	return 0;
 }
 
+static inline bool ApplyCollisionCorrection(dmVMath::Vector3* pos,dmVMath::Vector3* correction,const dmVMath::Vector3* normal,float distance,dmVMath::Point3* out_new_pos)
+{
+	float nx = normal->getX();
+	float ny = normal->getY();
+	float nz = normal->getZ();
+
+	float proj = correction->getX() * nx + correction->getY() * ny + correction->getZ() * nz;
+	float remaining = distance - proj;
+
+	if (remaining > 0.0f)
+	{
+		float cx = nx * remaining;
+		float cy = ny * remaining;
+		float cz = nz * remaining;
+
+		correction->setX(correction->getX() + cx);
+		correction->setY(correction->getY() + cy);
+		correction->setZ(correction->getZ() + cz);
+
+		float px = pos->getX() + cx;
+		float py = pos->getY() + cy;
+		float pz = pos->getZ() + cz;
+
+		pos->setX(px);
+		pos->setY(py);
+		pos->setZ(pz);
+
+		if (out_new_pos)
+		{
+			*out_new_pos = dmVMath::Point3(px, py, pz);
+		}
+		return true;
+	}
+
+	return false;
+}
+
+// vmath_utils.apply_collision_correction(position, correction, normal, distance)
+// Projects correction onto normal and, if distance - proj > 0, pushes both correction and position out in place.
+static int apply_collision_correction(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmVMath::Vector3* pos = dmScript::CheckVector3(L, 1);
+	dmVMath::Vector3* correction = dmScript::CheckVector3(L, 2);
+	const dmVMath::Vector3* normal = dmScript::CheckVector3(L, 3);
+	float distance = static_cast<float>(luaL_checknumber(L, 4));
+
+	ApplyCollisionCorrection(pos, correction, normal, distance, nullptr);
+	return 0;
+}
+
+// vmath_utils.apply_go_collision_correction(position, correction, normal, distance)
+// Same as apply_collision_correction, and sets the calling script's game object position if pushed out.
+static int apply_go_collision_correction(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
+	dmVMath::Vector3* pos = dmScript::CheckVector3(L, 1);
+	dmVMath::Vector3* correction = dmScript::CheckVector3(L, 2);
+	const dmVMath::Vector3* normal = dmScript::CheckVector3(L, 3);
+	float distance = static_cast<float>(luaL_checknumber(L, 4));
+
+	dmVMath::Point3 new_pos;
+	if (ApplyCollisionCorrection(pos, correction, normal, distance, &new_pos))
+	{
+		dmGameObject::SetPosition(instance, new_pos);
+	}
+	return 0;
+}
+
 static const luaL_reg Module_methods[] =
 {
 	{"zero_vector3", ZeroVector3},
@@ -118,6 +190,8 @@ static const luaL_reg Module_methods[] =
 	{"update_go_position_with_velocity", update_go_position_with_velocity},
 	{"update_position_and_velocity_with_gravity", update_position_and_velocity_with_gravity},
 	{"update_go_position_and_velocity_with_gravity", update_go_position_and_velocity_with_gravity},
+	{"apply_collision_correction", apply_collision_correction},
+	{"apply_go_collision_correction", apply_go_collision_correction},
 	{0, 0}
 };
 

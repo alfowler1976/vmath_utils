@@ -11,7 +11,6 @@ Add this dependency URL to your game.project file under Project → Dependencies
 
 https://github.com/alfowler1976/vmath_utils/archive/refs/tags/master.zip
 
-
 Then run Project → Fetch Libraries.
 
 

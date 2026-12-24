@@ -97,6 +97,57 @@ Note: Must be called from a .script context.
     	zero_vector3(self.correction)
     end
 ```
+
+### `vmath_utils.update_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y)`
+
+Subtracts `gravity * dt` from `velocity.y`, clamps `velocity.y` to `[min_y, max_y]`, and then updates `position` in place by adding `velocity * dt` (semi-implicit Euler).
+
+**Parameters**
+
+- `position` (`vector3`) — Position vector, mutated in place.
+- `velocity` (`vector3`) — Velocity vector, mutated in place.
+- `gravity` (`number`) — Downward acceleration subtracted from `velocity.y`.
+- `dt` (`number`) — Delta time in seconds.
+- `min_y` (`number`) — Minimum allowed `velocity.y`.
+- `max_y` (`number`) — Maximum allowed `velocity.y`.
+
+**Example**
+
+```lua
+local update_gravity_clamped = vmath_utils.update_position_and_velocity_with_gravity_clamped
+
+function update(self, dt)
+	update_gravity_clamped(self.position, self.velocity, 700, dt, -300, 300)
+	go.set_position(self.position)
+end
+```
+
+### `vmath_utils.update_go_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y)`
+
+Same as `update_position_and_velocity_with_gravity_clamped`, and also sets the calling script's game object position directly via `dmGameObject::SetPosition()`.
+
+Must be called from a `.script` context.
+
+**Parameters**
+
+- `position` (`vector3`) — Position vector, mutated in place.
+- `velocity` (`vector3`) — Velocity vector, mutated in place.
+- `gravity` (`number`) — Downward acceleration subtracted from `velocity.y`.
+- `dt` (`number`) — Delta time in seconds.
+- `min_y` (`number`) — Minimum allowed `velocity.y`.
+- `max_y` (`number`) — Maximum allowed `velocity.y`.
+
+**Example**
+
+```lua
+local update_go_gravity_clamped = vmath_utils.update_go_position_and_velocity_with_gravity_clamped
+
+function update(self, dt)
+	local max_vy = self.bLanded and 300 or 200
+	update_go_gravity_clamped(self.position, self.velocity, 700, dt, -max_vy, max_vy)
+end
+```
+
 ### `vmath_utils.apply_collision_correction(position, correction, normal, distance)`
 
 Projects `correction` onto `normal` and calculates `remaining = distance - proj`. If `remaining > 0`, it pushes both `correction` and `position` out along `normal * remaining` in place. Pure math helper—does not move any game object.

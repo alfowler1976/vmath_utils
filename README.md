@@ -145,6 +145,7 @@ Projects `correction` onto `normal`. If `distance - proj > 0`, it pushes `correc
 Do not use this if you are caching the position (e.g. `self.position`), as it will desync the cached value—use `apply_go_collision_correction` instead.
 
 
+
 ##  Notes
 
 Performance tip: Cache the functions as local upvalues at the top of your script (e.g., local zero_vector3 = vmath_utils.zero_vector3) to avoid table lookups inside update().

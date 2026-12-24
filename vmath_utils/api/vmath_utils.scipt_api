@@ -1,0 +1,73 @@
+- name: vmath_utils
+  type: table
+  desc: Fast in-place vector3 and game object motion helpers
+  members:
+    - name: zero_vector3
+      type: function
+      desc: "Set x, y, and z of a vector3 to 0 in place."
+      parameters:
+        - name: v
+          type: vector3
+          desc: "Vector3 to zero out in place."
+
+    - name: update_position_with_velocity
+      type: function
+      desc: "Update position in place by adding velocity * dt."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 (not mutated)."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."
+
+    - name: update_go_position_with_velocity
+      type: function
+      desc: "Update position in place by adding velocity * dt and set the calling script's game object position. Must be called from a .script context."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 (not mutated)."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."
+
+    - name: update_position_and_velocity_with_gravity
+      type: function
+      desc: "Subtract gravity * dt from velocity.y (semi-implicit Euler), then update position in place using the updated velocity."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: gravity
+          type: number
+          desc: "Downward acceleration subtracted from velocity.y."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."
+
+    - name: update_go_position_and_velocity_with_gravity
+      type: function
+      desc: "Subtract gravity * dt from velocity.y (semi-implicit Euler), update position in place, and set the calling script's game object position. Must be called from a .script context."
+      parameters:
+        - name: position
+          type: vector3
+          desc: "Position vector3 to mutate in place."
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: gravity
+          type: number
+          desc: "Downward acceleration subtracted from velocity.y."
+        - name: dt
+          type: number
+          desc: "Delta time in seconds."

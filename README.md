@@ -11,6 +11,7 @@ Add this dependency URL to your game.project file under Project → Dependencies
 
 https://github.com/alfowler1976/vmath_utils/archive/refs/tags/master.zip
 
+
 Then run Project → Fetch Libraries.
 
 
@@ -90,6 +91,45 @@ Note: Must be called from a .script context.
     function update(self, dt)
     	 vmath_utils.update_go_position_and_velocity_with_gravity(self.position, self.velocity, 600, dt)
     	zero_vector3(self.correction)
+    end
+
+### `vmath_utils.apply_collision_correction(position, correction, normal, distance)`
+
+Projects `correction` onto `normal` and calculates `remaining = distance - proj`. If `remaining > 0`, it pushes both `correction` and `position` out along `normal * remaining` in place. Pure math helper—does not move any game object.
+
+-  position (vector3): Position vector to mutate in place.
+-   correction (vector3): Accumulated frame correction vector to mutate in place.
+-   normal** (vector3): Contact normal vector (not mutated).
+-   distance (number): Contact penetration distance.
+    
+
+#### Example
+
+    vmath_utils.apply_collision_correction(self.position, self.correction, message.normal, message.distance)
+    go.set_position(self.position)
+
+
+### `vmath_utils.apply_go_collision_correction(position, correction, normal, distance)`
+
+Same as `apply_collision_correction`, **and** applies the new position to the calling script's game object via `dmGameObject::SetPosition` when `remaining > 0`.
+
+> **Note:** Must be called from a `.script` context.
+
+-   position (vector3): Position vector to mutate in place.
+-   correction (vector3): Accumulated frame correction vector to mutate in place.    
+-   normal (vector3): Contact normal vector (not mutated).
+-   distance (number): Contact penetration distance.
+    
+
+#### Example
+
+    local apply_go_collision_correction = vmath_utils.apply_go_collision_correction
+    
+    function on_message(self, message_id, message, sender)
+    	if message_id == hash("contact_point_response") then
+    		apply_go_collision_correction(self.position, self.correction, message.normal, message.distance)
+    		...
+    	end
     end
 
 

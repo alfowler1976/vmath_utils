@@ -72,9 +72,9 @@
           type: number
           desc: "Delta time in seconds."
 
-- name: apply_collision_correction
+    - name: apply_collision_correction
       type: function
-      desc: "Projects correction onto normal and, if distance minus projection is greater than 0, pushes correction and position out in place."
+      desc: "Project correction onto normal and, if distance minus projection is greater than 0, push correction and position out in place."
       parameters:
         - name: position
           type: vector3
@@ -91,11 +91,25 @@
 
     - name: apply_go_collision_correction
       type: function
-      desc: "Projects correction onto normal and, if distance minus projection is greater than 0, pushes correction and position out in place and sets the calling script's game object position. Must be called from a .script context."
+      desc: "Project correction onto normal and, if distance minus projection is greater than 0, push correction and position out in place and set the calling script's game object position. Must be called from a .script context."
       parameters:
         - name: position
           type: vector3
           desc: "Position vector3 to mutate in place."
+        - name: correction
+          type: vector3
+          desc: "Accumulated frame correction vector3 to mutate in place."
+        - name: normal
+          type: vector3
+          desc: "Contact normal vector3 (not mutated)."
+        - name: distance
+          type: number
+          desc: "Contact penetration distance."
+
+    - name: apply_go_collision_correction_auto
+      type: function
+      desc: "Project correction onto normal and, if distance minus projection is greater than 0, push correction out in place and update the calling script's game object position directly. Must be called from a .script context."
+      parameters:
         - name: correction
           type: vector3
           desc: "Accumulated frame correction vector3 to mutate in place."

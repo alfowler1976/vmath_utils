@@ -111,7 +111,8 @@ static int update_go_position_and_velocity_with_gravity(lua_State* L)
 	return 0;
 }
 
-static inline bool ApplyCollisionCorrection(dmVMath::Vector3* pos,dmVMath::Vector3* correction,const dmVMath::Vector3* normal,float distance,dmVMath::Point3* out_new_pos)
+
+static inline bool ComputeCollisionOffset(dmVMath::Vector3* correction, const dmVMath::Vector3* normal, float distance,float* out_cx,float* out_cy,float* out_cz)
 {
 	float nx = normal->getX();
 	float ny = normal->getY();
@@ -130,22 +131,41 @@ static inline bool ApplyCollisionCorrection(dmVMath::Vector3* pos,dmVMath::Vecto
 		correction->setY(correction->getY() + cy);
 		correction->setZ(correction->getZ() + cz);
 
-		float px = pos->getX() + cx;
-		float py = pos->getY() + cy;
-		float pz = pos->getZ() + cz;
-
-		pos->setX(px);
-		pos->setY(py);
-		pos->setZ(pz);
-
-		if (out_new_pos)
-		{
-			*out_new_pos = dmVMath::Point3(px, py, pz);
-		}
+		*out_cx = cx;
+		*out_cy = cy;
+		*out_cz = cz;
 		return true;
 	}
 
 	return false;
+}
+
+static inline bool ApplyCollisionCorrection(dmVMath::Vector3* pos, dmVMath::Vector3* correction, const dmVMath::Vector3* normal, float distance,dmVMath::Point3* out_new_pos)
+{
+	float px = pos->getX();
+	float py = pos->getY();
+	float pz = pos->getZ();
+
+	float cx, cy, cz;
+	if (!ComputeCollisionOffset(correction, normal, distance, &cx, &cy, &cz))
+	{
+		return false;
+	}
+
+	px += cx;
+	py += cy;
+	pz += cz;
+
+	pos->setX(px);
+	pos->setY(py);
+	pos->setZ(pz);
+
+	if (out_new_pos)
+	{
+		*out_new_pos = dmVMath::Point3(px, py, pz);
+	}
+	
+	return true;
 }
 
 // vmath_utils.apply_collision_correction(position, correction, normal, distance)
@@ -179,6 +199,29 @@ static int apply_go_collision_correction(lua_State* L)
 	if (ApplyCollisionCorrection(pos, correction, normal, distance, &new_pos))
 	{
 		dmGameObject::SetPosition(instance, new_pos);
+	}
+	return 0;
+}
+
+// vmath_utils.apply_go_collision_correction_auto(correction, normal, distance)
+// Reads the calling script's game object position, applies collision correction in place, and writes it back if pushed out.
+static int apply_go_collision_correction_auto(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmGameObject::HInstance instance = dmScript::CheckGOInstance(L);
+	dmVMath::Vector3* correction = dmScript::CheckVector3(L, 1);
+	const dmVMath::Vector3* normal = dmScript::CheckVector3(L, 2);
+	float distance = static_cast<float>(luaL_checknumber(L, 3));
+
+	float cx, cy, cz;
+	if (ComputeCollisionOffset(correction, normal, distance, &cx, &cy, &cz))
+	{
+		dmVMath::Point3 pos = dmGameObject::GetPosition(instance);
+		pos.setX(pos.getX() + cx);
+		pos.setY(pos.getY() + cy);
+		pos.setZ(pos.getZ() + cz);
+		dmGameObject::SetPosition(instance, pos);
 	}
 	return 0;
 }

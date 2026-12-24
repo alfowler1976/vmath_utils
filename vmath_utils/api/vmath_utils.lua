@@ -54,3 +54,11 @@ function vmath_utils.apply_collision_correction(position, correction, normal, di
 ---@param normal vector3 Contact normal vector3 (not mutated).
 ---@param distance number Contact penetration distance.
 function vmath_utils.apply_go_collision_correction(position, correction, normal, distance) end
+
+---Projects correction onto normal and, if distance minus projection is greater
+---than 0, pushes correction out in place and updates the calling script's game
+---object position directly. Must be called from a .script context.
+---@param correction vector3 Accumulated frame correction vector3 to mutate in place.
+---@param normal vector3 Contact normal vector3 (not mutated).
+---@param distance number Contact penetration distance.
+function vmath_utils.apply_go_collision_correction_auto(correction, normal, distance) end

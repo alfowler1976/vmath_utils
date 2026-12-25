@@ -216,6 +216,24 @@ Computes `dot = dot(velocity, normal)`. If `dot < 0`, mutates `velocity` in plac
 vmath_utils.bounce_velocity(self.velocity, normal, BOUNCE_FACTOR)
 ```
 
+### `vmath_utils.slide_velocity(velocity, normal)`
+
+Computes `proj = dot(velocity, normal)`. If `proj < 0`, mutates `velocity` in place using `velocity - proj * normal` to remove the component moving into the surface.
+
+**Parameters**
+
+- `velocity` (`vector3`) — Velocity vector, mutated in place.
+- `normal` (`vector3`) — Unit contact normal vector (not mutated).
+
+**Example**
+
+```lua
+local slide_velocity = vmath_utils.slide_velocity
+
+-- Inside contact response handling:
+slide_velocity(self.velocity, normal)
+```
+
 **Note**
 
 Expects a normalized `normal` vector. Because it multiplies by `2 * bounce_factor`, this differs from standard restitution (`1 + e`) where `0` slides and `1` bounces.

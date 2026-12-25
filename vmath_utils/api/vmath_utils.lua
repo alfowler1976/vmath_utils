@@ -107,3 +107,10 @@ function vmath_utils.update_position_and_velocity_with_gravity_clamped(position,
 ---@param min_y number Minimum allowed velocity.y.
 ---@param max_y number Maximum allowed velocity.y.
 function vmath_utils.update_go_position_and_velocity_with_gravity_clamped(position, velocity, gravity, dt, min_y, max_y) end
+
+
+---Projects velocity onto normal and, if moving into the surface (proj < 0),
+---removes that inward component in place: `velocity - proj * normal`.
+---@param velocity vector3 Velocity vector3 to mutate in place.
+---@param normal vector3 Unit contact normal vector3 (not mutated).
+function vmath_utils.slide_velocity(velocity, normal) end

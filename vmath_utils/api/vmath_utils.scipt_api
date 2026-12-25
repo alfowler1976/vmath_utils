@@ -207,3 +207,14 @@
         - name: max_y
           type: number
           desc: "Maximum allowed velocity.y."
+
+- name: slide_velocity
+      type: function
+      desc: "Project velocity onto normal and, if moving into the surface (proj < 0), remove that inward component in place so the object slides along the surface."
+      parameters:
+        - name: velocity
+          type: vector3
+          desc: "Velocity vector3 to mutate in place."
+        - name: normal
+          type: vector3
+          desc: "Unit contact normal vector3 (not mutated)."

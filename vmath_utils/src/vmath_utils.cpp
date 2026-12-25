@@ -409,6 +409,35 @@ static int update_go_position_and_velocity_with_gravity_clamped(lua_State* L)
 	return 0;
 }
 
+
+// vmath_utils.slide_velocity(velocity, normal)
+// Removes the velocity component pointing into the surface (proj < 0):
+//   velocity -= normal * proj
+static int slide_velocity(lua_State* L)
+{
+	DM_LUA_STACK_CHECK(L, 0);
+
+	dmVMath::Vector3* vel = dmScript::CheckVector3(L, 1);
+	const dmVMath::Vector3* normal = dmScript::CheckVector3(L, 2);
+
+	float vx = vel->getX();
+	float vy = vel->getY();
+	float vz = vel->getZ();
+
+	float nx = normal->getX();
+	float ny = normal->getY();
+	float nz = normal->getZ();
+
+	float proj = vx * nx + vy * ny + vz * nz;
+	if (proj < 0.0f)
+	{
+		vel->setX(vx - nx * proj);
+		vel->setY(vy - ny * proj);
+		vel->setZ(vz - nz * proj);
+	}
+
+	return 0;
+}
 	
 
 static const luaL_reg Module_methods[] =
@@ -426,6 +455,7 @@ static const luaL_reg Module_methods[] =
 	{"set_go_rotation_from_velocity", set_go_rotation_from_velocity},
 	{"update_position_and_velocity_with_gravity_clamped", update_position_and_velocity_with_gravity_clamped},
 	{"update_go_position_and_velocity_with_gravity_clamped", update_go_position_and_velocity_with_gravity_clamped},
+	{"slide_velocity", slide_velocity},
 	{0, 0}
 };
 
